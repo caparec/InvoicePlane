@@ -11,7 +11,7 @@ if (!defined('BASEPATH')) exit('No direct script access allowed');
  */
 
 /**
- * Check if mail sending is configured in the settings
+ * Check if Clicksend letter sending is configured in the settings
  *
  * @return bool
  */
