@@ -1,12 +1,26 @@
 <script>
+    function sanitizeInput(value) {
+        if (typeof value !== 'string') {
+            return value;
+        }
+        // Trim whitespace and remove characters that could lead to injection issues.
+        return $.trim(value).replace(/[<>]/g, '');
+    }
+
     $(function () {
         $('#clicksend_check_price_btn').click(function () {
             $.post("<?php echo site_url('clicksend/ajax/get_letter_price'); ?>",
             {
-                invoice_id: <?php echo $invoice->invoice_id; ?>, address_name: $("#address_name").val(), address_line_1: $("#address_line_1").val(),
-                address_line_2: $("#address_line_2").val(), address_city: $("#address_city").val(), address_postal_code: $("#address_postal_code").val(), 
-                address_state: $("#address_state").val(), address_country: $("#address_country").val(), print_duplex: $("#print_duplex").val(), 
-                print_color: $("#print_color").val()
+                invoice_id: <?php echo (int) $invoice->invoice_id; ?>,
+                address_name: sanitizeInput($("#address_name").val()),
+                address_line_1: sanitizeInput($("#address_line_1").val()),
+                address_line_2: sanitizeInput($("#address_line_2").val()),
+                address_city: sanitizeInput($("#address_city").val()),
+                address_postal_code: sanitizeInput($("#address_postal_code").val()),
+                address_state: sanitizeInput($("#address_state").val()),
+                address_country: sanitizeInput($("#address_country").val()),
+                print_duplex: sanitizeInput($("#print_duplex").val()),
+                print_color: sanitizeInput($("#print_color").val())
             },
             function (data) {
                 $(".fullpage-loader-close").click();
