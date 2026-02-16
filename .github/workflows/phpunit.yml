@@ -9,7 +9,7 @@ jobs:
     permissions:
       contents: read
 
-    # MySQL service for CodeIgniter tests if needed
+    # MySQL service commented out - tests use SQLite in-memory instead
     # services:
     #   mysql:
     #     image: mysql:8
@@ -31,16 +31,19 @@ jobs:
         uses: ./.github/actions/setup-php-composer
         with:
           php-version: '8.3'
-          php-extensions: 'mbstring, bcmath, pdo_mysql, pdo_sqlite'
+          php-extensions: 'mbstring, bcmath, pdo_mysql'
           composer-flags: '--no-progress --prefer-dist --optimize-autoloader'
 
-      # TODO: Add PHPUnit to composer.json require-dev
-      # TODO: Create phpunit.xml.dist configuration
-      # TODO: Set up CodeIgniter test database configuration
-      
-      - name: Run PHPUnit
+      - name: Prepare Laravel environment
         run: |
-          echo "::notice::PHPUnit tests not yet configured for CodeIgniter"
-          echo "To enable tests, add phpunit/phpunit to composer.json require-dev"
-          echo "and create phpunit.xml.dist with CodeIgniter test configuration"
-          exit 0
+          cp .env.testing.example .env.testing
+          php artisan key:generate --env=testing
+
+      #- name: Run Laravel migrations
+      #  run: php artisan migrate --force --env=testing
+
+      #- name: Run Laravel seeds (optional)
+      #  run: php artisan db:seed --force --env=testing
+
+      - name: Run PHPUnit
+        run: php artisan test --env=testing

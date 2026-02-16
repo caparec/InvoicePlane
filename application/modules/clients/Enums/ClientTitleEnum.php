@@ -21,8 +21,9 @@ class ClientTitleEnum
     {
         $values = self::getValues();
 
-        // Use in_array with strict comparison for cleaner logic
-        if (in_array($value, $values, true)) {
+        $searchResult = array_search($value, $values, true);
+
+        if ($searchResult !== false) {
             $returnObject        = new StdClass();
             $returnObject->value = $value;
 
