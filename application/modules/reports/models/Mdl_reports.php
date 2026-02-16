@@ -1,6 +1,6 @@
 <?php
 
-if (! defined('BASEPATH')) {
+if ( ! defined('BASEPATH')) {
     exit('No direct script access allowed');
 }
 
@@ -17,50 +17,47 @@ if (! defined('BASEPATH')) {
 class Mdl_Reports extends CI_Model
 {
     /**
-     * @param null $from_date
-     * @param null $to_date
      * @return mixed
      */
     public function sales_by_client($from_date = null, $to_date = null)
     {
         $this->db->select('client_name, client_surname, CONCAT(client_name," ", client_surname) AS client_namesurname');
 
-        if ($from_date and $to_date) {
-
+        if ($from_date && $to_date) {
             $from_date = date_to_mysql($from_date);
-            $to_date = date_to_mysql($to_date);
+            $to_date   = date_to_mysql($to_date);
 
-            $this->db->select("
+            $this->db->select('
             (
                 SELECT COUNT(*) FROM ip_invoices
                     WHERE ip_invoices.client_id = ip_clients.client_id
-                        AND invoice_date_created >= " . $this->db->escape($from_date) . "
-                        AND invoice_date_created <= " . $this->db->escape($to_date) . "
-            ) AS invoice_count");
+                        AND invoice_date_created >= ' . $this->db->escape($from_date) . '
+                        AND invoice_date_created <= ' . $this->db->escape($to_date) . '
+            ) AS invoice_count');
 
-            $this->db->select("
+            $this->db->select('
             (
                 SELECT SUM(invoice_item_subtotal) FROM ip_invoice_amounts
                     WHERE ip_invoice_amounts.invoice_id IN
                     (
                         SELECT invoice_id FROM ip_invoices
                             WHERE ip_invoices.client_id = ip_clients.client_id
-                                AND invoice_date_created >= " . $this->db->escape($from_date) . "
-                                AND invoice_date_created <= " . $this->db->escape($to_date) . "
+                                AND invoice_date_created >= ' . $this->db->escape($from_date) . '
+                                AND invoice_date_created <= ' . $this->db->escape($to_date) . '
                     )
-            ) AS sales");
+            ) AS sales');
 
-            $this->db->select("
+            $this->db->select('
             (
                 SELECT SUM(invoice_total) FROM ip_invoice_amounts
                     WHERE ip_invoice_amounts.invoice_id IN
                     (
                         SELECT invoice_id FROM ip_invoices
                             WHERE ip_invoices.client_id = ip_clients.client_id
-                                AND invoice_date_created >= " . $this->db->escape($from_date) . "
-                                AND invoice_date_created <= " . $this->db->escape($to_date) . "
+                                AND invoice_date_created >= ' . $this->db->escape($from_date) . '
+                                AND invoice_date_created <= ' . $this->db->escape($to_date) . '
                     )
-            ) AS sales_with_tax");
+            ) AS sales_with_tax');
 
             $this->db->where('
                 client_id IN
@@ -69,9 +66,7 @@ class Mdl_Reports extends CI_Model
                         WHERE invoice_date_created >=' . $this->db->escape($from_date) . '
                             AND invoice_date_created <= ' . $this->db->escape($to_date) . '
                 )');
-
         } else {
-
             $this->db->select('
             (
                 SELECT COUNT(*) FROM ip_invoices
@@ -99,7 +94,6 @@ class Mdl_Reports extends CI_Model
             ) AS sales_with_tax');
 
             $this->db->where('client_id IN (SELECT client_id FROM ip_invoices)');
-
         }
 
         $this->db->order_by('client_namesurname');
@@ -108,17 +102,15 @@ class Mdl_Reports extends CI_Model
     }
 
     /**
-     * @param null $from_date
-     * @param null $to_date
      * @return mixed
      */
     public function payment_history($from_date = null, $to_date = null)
     {
         $this->load->model('payments/mdl_payments');
 
-        if ($from_date and $to_date) {
+        if ($from_date && $to_date) {
             $from_date = date_to_mysql($from_date);
-            $to_date = date_to_mysql($to_date);
+            $to_date   = date_to_mysql($to_date);
 
             $this->mdl_payments->where('payment_date >=', $from_date);
             $this->mdl_payments->where('payment_date <=', $to_date);
@@ -188,12 +180,28 @@ class Mdl_Reports extends CI_Model
         return $this->db->get('ip_clients')->result();
     }
 
+    public function invoices_per_client($from_date = null, $to_date = null)
+    {
+        $from_date = date_to_mysql($from_date);
+        $to_date   = date_to_mysql($to_date);
+
+        $this->db->select('*');
+        $this->db->from('ip_clients');
+
+        $this->db->join('ip_invoices', 'ip_invoices.client_id = ip_clients.client_id', 'left');
+        $this->db->join('ip_invoice_amounts', 'ip_invoice_amounts.invoice_id = ip_invoices.invoice_id', 'left');
+
+        $this->db->where('ip_invoices.invoice_date_created >=', $from_date);
+        $this->db->where('ip_invoices.invoice_date_created <=', $to_date);
+
+        $this->db->order_by('ip_clients.client_id');
+
+        return $this->db->get()->result();
+    }
+
     /**
-     * @param null $from_date
-     * @param null $to_date
-     * @param null $minQuantity
-     * @param null $maxQuantity
      * @param bool $taxChecked
+     *
      * @return mixed
      */
     public function sales_by_year(
@@ -203,24 +211,13 @@ class Mdl_Reports extends CI_Model
         $maxQuantity = null,
         $taxChecked = false
     ) {
-        if ($minQuantity == "") {
-            $minQuantity = 0;
-        }
+        $minQuantity = (int) $minQuantity;
+        $maxQuantity = (int) $maxQuantity;
 
-        if ($from_date == "") {
-            $from_date = date("Y-m-d");
-        } else {
-            $from_date = date_to_mysql($from_date);
-        }
-
-        if ($to_date == "") {
-            $to_date = date("Y-m-d");
-        } else {
-            $to_date = date_to_mysql($to_date);
-        }
-
-        $from_date_year = intval(substr($from_date, 0, 4));
-        $to_date_year = intval(substr($to_date, 0, 4));
+        $from_date      = $from_date == '' ? date('Y-m-d') : date_to_mysql($from_date);
+        $to_date        = $to_date   == '' ? date('Y-m-d') : date_to_mysql($to_date);
+        $from_date_year = (int) (mb_substr($from_date, 0, 4));
+        $to_date_year   = (int) (mb_substr($to_date, 0, 4));
 
         $this->db->select('client_name as Name');
         $this->db->select('client_name');
@@ -228,9 +225,7 @@ class Mdl_Reports extends CI_Model
         $this->db->select('CONCAT(client_name," ", client_surname) AS client_namesurname');
 
         if ($taxChecked == false) {
-
             if ($maxQuantity) {
-
                 $this->db->select('client_id');
                 $this->db->select('client_vat_id AS VAT_ID');
                 $this->db->select('
@@ -317,7 +312,6 @@ class Mdl_Reports extends CI_Model
                                         )
                             )
                     ) AS payment_t4_' . $index . '', false);
-
                 }
 
                 $this->db->where('
@@ -352,9 +346,7 @@ class Mdl_Reports extends CI_Model
                                     )
                         )
                 ) <>0');
-
             } else {
-
                 $this->db->select('client_id');
                 $this->db->select('client_vat_id AS VAT_ID');
                 $this->db->select('client_name as Name');
@@ -372,7 +364,6 @@ class Mdl_Reports extends CI_Model
                 ) AS total_payment', false);
 
                 for ($index = $from_date_year; $index <= $to_date_year; $index++) {
-
                     $this->db->select('
                     (
                         SELECT SUM(invoice_item_subtotal) FROM ip_invoice_amounts
@@ -444,7 +435,6 @@ class Mdl_Reports extends CI_Model
                                         )
                             )
                     ) AS payment_t4_' . $index . '', false);
-
                 }
 
                 $this->db->where('
@@ -469,13 +459,9 @@ class Mdl_Reports extends CI_Model
                                     )
                         )
                 ) <>0');
-
             }
-
-        } else if ($taxChecked == true) {
-
+        } elseif ($taxChecked == true) {
             if ($maxQuantity) {
-
                 $this->db->select('client_id');
                 $this->db->select('client_vat_id AS VAT_ID');
                 $this->db->select('client_name as Name');
@@ -493,7 +479,6 @@ class Mdl_Reports extends CI_Model
                 ) AS total_payment', false);
 
                 for ($index = $from_date_year; $index <= $to_date_year; $index++) {
-
                     $this->db->select('
                     (
                         SELECT SUM(invoice_total) FROM ip_invoice_amounts
@@ -565,7 +550,6 @@ class Mdl_Reports extends CI_Model
                                         )
                             )
                     ) AS payment_t4_' . $index . '', false);
-
                 }
 
                 $this->db->where('
@@ -577,7 +561,7 @@ class Mdl_Reports extends CI_Model
                                 WHERE inv.client_id=ip_clients.client_id
                                     AND ' . $this->db->escape($from_date) . ' <= inv.invoice_date_created
                                     AND ' . $this->db->escape($to_date) . ' >= inv.invoice_date_created
-                                    AND ' . $minQuantity . ' <=
+                                    AND ' . (int) $minQuantity . ' <=
                                     (
                                         SELECT SUM(amounts2.invoice_total) FROM ip_invoice_amounts amounts2
                                             WHERE amounts2.invoice_id IN
@@ -587,7 +571,7 @@ class Mdl_Reports extends CI_Model
                                                         AND ' . $this->db->escape($from_date) . ' <= inv2.invoice_date_created
                                                         AND ' . $this->db->escape($to_date) . ' >= inv2.invoice_date_created
                                             )
-                                    ) AND ' . $maxQuantity . ' >=
+                                    ) AND ' . $this->db->escape($maxQuantity) . ' >=
                                     (
                                         SELECT SUM(amounts3.invoice_total) FROM ip_invoice_amounts amounts3
                                             WHERE amounts3.invoice_id IN
@@ -600,9 +584,7 @@ class Mdl_Reports extends CI_Model
                                     )
                         )
                 ) <>0');
-
             } else {
-
                 $this->db->select('client_id');
                 $this->db->select('client_vat_id AS VAT_ID');
                 $this->db->select('client_name as Name');
@@ -620,7 +602,6 @@ class Mdl_Reports extends CI_Model
                 ) AS total_payment', false);
 
                 for ($index = $from_date_year; $index <= $to_date_year; $index++) {
-
                     $this->db->select('
                     (
                         SELECT SUM(invoice_total) FROM ip_invoice_amounts
@@ -692,7 +673,6 @@ class Mdl_Reports extends CI_Model
                                         )
                             )
                     ) AS payment_t4_' . $index . '', false);
-
                 }
 
                 $this->db->where('
@@ -704,7 +684,7 @@ class Mdl_Reports extends CI_Model
                                 WHERE inv.client_id=ip_clients.client_id
                                     AND ' . $this->db->escape($from_date) . ' <= inv.invoice_date_created
                                     AND ' . $this->db->escape($to_date) . ' >= inv.invoice_date_created
-                                    AND ' . $minQuantity . ' <=
+                                    AND ' . $this->db->escape($minQuantity) . ' <=
                                     (
                                         SELECT SUM(amounts2.invoice_total) FROM ip_invoice_amounts amounts2
                                             WHERE amounts2.invoice_id IN
@@ -717,59 +697,11 @@ class Mdl_Reports extends CI_Model
                                     )
                         )
                 ) <>0');
-
             }
-
         }
 
         $this->db->order_by('client_namesurname');
-        return $this->db->get('ip_clients')->result();
-    }
 
-	public function yearly(
-				$from_date = null,
-				$to_date = null,
-				$minQuantity = null,
-				$maxQuantity = null,
-				$taxChecked = false
-				)
-    {
-        $this->db->select('ip_clients.client_name, SUM(ip_invoice_amounts.invoice_total) invoice_total, SUM(ip_invoice_amounts.invoice_tax_total) invoice_tax_total, SUM(ip_invoice_amounts.invoice_item_tax_total) item_tax_total, SUM(ip_invoice_amounts.invoice_paid) invoice_paid_total, YEAR(ip_invoices.invoice_date_created) year', FALSE);
-        $this->db->join('ip_invoices', 'ip_invoices.client_id = ip_clients.client_id', 'left');
-        $this->db->join('ip_invoice_amounts', 'ip_invoice_amounts.invoice_id = ip_invoices.invoice_id', 'left');
-        $this->db->where('YEAR(ip_invoices.invoice_date_created) IS NOT NULL');
-        $this->db->group_by('YEAR(ip_invoices.invoice_date_created), ip_clients.client_id');
-        $invoice_data = $this->db->get('ip_clients')->result();
-        $this->db->select('ip_clients.client_name, SUM(ip_expenses.expense_amount) expense_total, SUM(ip_expenses.expense_amount / ((ip_tax_rates.tax_rate_percent + 100)/10)) expense_tax_total, YEAR(ip_expenses.expense_date) year', FALSE);
-		//the calculation here is the total expense amount, divided by the tax rate percentage. ie, if tax rate =10%, then this divides expense mount by 11 (that is (100 + 10%)/10). That gives the correct taxable amount
-        $this->db->join('ip_expenses', 'ip_expenses.client_id = ip_clients.client_id', 'left');
-        $this->db->join('ip_tax_rates', 'ip_tax_rates.tax_rate_id = ip_expenses.tax_rate_id', 'left');
-        $this->db->where('YEAR(ip_expenses.expense_date) IS NOT NULL');
-        $expense_data = $this->db->get('ip_clients')->result();
-        $combined = [];
-        $available_fields = [
-            'invoice_total',
-            'invoice_tax_total',
-            'invoice_paid_total',
-            'expense_total',
-            'expense_tax_total',
-            'item_tax_total'
-        ];
-        foreach([$invoice_data, $expense_data] as $data) {
-            foreach ($data as $row) {
-                if (!isset($combined[$row->year][$row->client_name])) {
-                    $combined[$row->year][$row->client_name] = [];
-                }
-                foreach($available_fields as $field) {
-                    if (!isset($combined[$row->year][$row->client_name][$field])) {
-                        $combined[$row->year][$row->client_name][$field] = 0;
-                    }
-                    if (isset($row->$field)) {
-                        $combined[$row->year][$row->client_name][$field] = $row->$field;
-                    }
-                }
-            }
-        }
-        return $combined;
+        return $this->db->get('ip_clients')->result();
     }
 }
