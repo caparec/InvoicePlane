@@ -141,8 +141,6 @@ class Clicksend extends Admin_Controller
             $this->session->set_flashdata('alert_danger', trans('address_missing'));
             redirect('clicksend/invoice/' . $invoice_id);
         }
-        
-        //$address_postal_code = 11111; # TODO for development
 
         $invoice = $this->mdl_invoices->get_by_id($invoice_id);
         $this->mdl_invoices->generate_invoice_number_if_applicable($invoice_id);
