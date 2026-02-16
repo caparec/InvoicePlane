@@ -17,18 +17,21 @@
                 <div class="panel-body">
                     <form method="post" action="<?php echo site_url($this->uri->uri_string()); ?>">
 
-                        <input type="hidden" name="_ip_csrf" value="<?= $this->security->get_csrf_hash() ?>">
+                        <?php _csrf_field(); ?>
+<?php
+foreach ($files as $file) {
+?>
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" name="files[]" value="<?php echo $file; ?>">
+                                <?php echo $file; ?>
+                            </label>
+                        </div>
+<?php
+}
+?>
+                        <input type="submit" class="btn btn-default" name="btn_submit" value="<?php _trans('import'); ?>">
 
-                        <?php foreach ($files as $file) { ?>
-                            <div class="checkbox">
-                                <label>
-                                    <input type="checkbox" name="files[]" value="<?php echo $file; ?>">
-                                    <?php echo $file; ?>
-                                </label>
-                            </div>
-                        <?php } ?>
-                        <input type="submit" class="btn btn-default" name="btn_submit"
-                               value="<?php _trans('import'); ?>">
                     </form>
                 </div>
             </div>

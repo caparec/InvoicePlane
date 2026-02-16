@@ -1,63 +1,42 @@
 <script>
     $(function () {
-        // Display the create quote modal
+        // Display the copy invoice modal
         $('#modal_copy_invoice').modal('show');
 
         // Select2 for all select inputs
         $(".simple-select").select2();
 
-        $("#client_id").select2({
-            placeholder: "<?php echo htmlentities(trans('client')); ?>",
-            ajax: {
-                url: "<?php echo site_url('clients/ajax/name_query'); ?>",
-                dataType: 'json',
-                delay: 250,
-                data: function (params) {
-                    return {
-                        query: params.term,
-                        page: params.page,
-                        _ip_csrf: Cookies.get('ip_csrf_cookie')
-                    };
-                },
-                processResults: function (data) {
-                    console.log(data);
-                    return {
-                        results: data
-                    };
-                },
-                cache: true
-            },
-            escapeMarkup: function (markup) {
-                return markup;
-            },
-            minimumInputLength: 2
-        });
+        <?php $this->layout->load_view('clients/script_select2_client_id.js'); ?>
 
         // Creates the invoice
         $('#copy_invoice_confirm').click(function () {
+            show_loader(); // Show spinner
             $.post("<?php echo site_url('invoices/ajax/copy_invoice'); ?>", {
+                    legacy_calculation: legacy_calculation, // Automatic. From meta (see script)
                     invoice_id: <?php echo $invoice_id; ?>,
                     client_id: $('#client_id').val(),
-                    invoice_date_created: $('#invoice_date_created').val(),
+                    user_id: $('#user_id').val(),
+                    invoice_date_created: $('#invoice_date_created_modal').val(),
                     invoice_group_id: $('#invoice_group_id').val(),
                     invoice_password: $('#invoice_password').val(),
                     invoice_time_created: '<?php echo date('H:i:s') ?>',
-                    user_id: $('#user_id').val()
+                    payment_method: $('#payment_method').val()
                 },
                 function (data) {
-                    <?php echo(IP_DEBUG ? 'console.log(data);' : ''); ?>
-                    var response = JSON.parse(data);
+                    var response = json_parse(data, <?php echo (int) IP_DEBUG; ?>);
                     if (response.success === 1) {
                         window.location = "<?php echo site_url('invoices/view'); ?>/" + response.invoice_id;
                     }
                     else {
                         // The validation was not successful
+                        close_loader();
                         $('.control-group').removeClass('has-error');
                         for (var key in response.validation_errors) {
                             $('#' + key).parent().parent().addClass('has-error');
                         }
                     }
-                });
+                }
+            );
         });
     });
 
@@ -72,19 +51,31 @@
         </div>
         <div class="modal-body">
 
-            <input type="hidden" name="user_id" id="user_id" class="form-control"
-                   value="<?php echo $invoice->user_id; ?>">
+            <input type="hidden" name="user_id" id="user_id" value="<?php echo $invoice->user_id; ?>">
+            <input type="hidden" name="payment_method" id="payment_method" class="form-control"
+                   value="<?php echo $invoice->payment_method; ?>">
+            <input class="hidden" id="input_permissive_search_clients"
+                   value="<?php echo get_setting('enable_permissive_search_clients'); ?>">
 
-            <div class="form-group">
+            <div class="form-group has-feedback">
                 <label for="client_id"><?php _trans('client'); ?></label>
-                <select name="client_id" id="client_id" class="form-control" autofocus="autofocus"></select>
+                <div class="input-group">
+                    <span id="toggle_permissive_search_clients" class="input-group-addon" title="<?php _trans('enable_permissive_search_clients'); ?>" style="cursor:pointer;">
+                        <i class="fa fa-toggle-<?php echo get_setting('enable_permissive_search_clients') ? 'on' : 'off' ?> fa-fw" ></i>
+                    </span>
+                    <select name="client_id" id="client_id" class="client-id-select form-control" autofocus="autofocus" required="required">
+<?php if ( ! empty($client)) : ?>
+                        <option value="<?php echo $client->client_id; ?>"><?php _htmlsc(format_client($client, false)); ?></option>
+<?php endif; ?>
+                    </select>
+                </div>
             </div>
 
             <div class="form-group has-feedback">
-                <label for="invoice_date_created"><?php _trans('invoice_date'); ?>: </label>
+                <label for="invoice_date_created_modal"><?php _trans('invoice_date'); ?>: </label>
 
                 <div class="input-group">
-                    <input name="invoice_date_created" id="invoice_date_created" class="form-control datepicker"
+                    <input name="invoice_date_created_modal" id="invoice_date_created_modal" class="form-control datepicker"
                            value="<?php echo date_from_mysql(date('Y-m-d', time()), true) ?>">
                     <span class="input-group-addon">
                         <i class="fa fa-calendar fa-fw"></i>

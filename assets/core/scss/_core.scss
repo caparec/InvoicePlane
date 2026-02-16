@@ -8,6 +8,45 @@
 |   =========================================================
 */
 
+// For: fieldset, quick-actions, sidebar, #main-content, #headerbar & div.table .file-row > div
+$ip_border_base: 1px solid #ddd;
+
+/*
+|   =========================================================
+|   BS3 fix block table .collapse.in e-invoice in client view
+|   =========================================================
+*/
+
+table.collapse.in {
+  display: table;
+}
+
+/*
+|   =========================================================
+|   Fix alert error from CI core return a paragraph (block)
+|   =========================================================
+*/
+
+.alert-dismissible p {
+  display: inline;
+}
+
+/*
+|   =========================================================
+|   Select2 and inputs Style for good height and colors
+|   =========================================================
+*/
+
+@import "inputs-style";
+
+/*
+|   =========================================================
+|   Import InvoicePlane Stamp Styles
+|   =========================================================
+*/
+
+@import "stamp";
+
 /*
 |   =========================================================
 |   Base Styles
@@ -21,6 +60,7 @@ html {
 body {
   min-height: 100vh;
   overflow-x: hidden;
+  overflow-y: scroll;
 }
 
 img {
@@ -30,6 +70,43 @@ img {
 
 h1, h2, h3, h4, h5, h6 {
   margin: 0;
+}
+
+/*
+|   =========================================================
+|   Text Ellipsis helper
+|   =========================================================
+*/
+.dib {
+  display:inline-block;
+}
+
+.db {
+  display:block;
+}
+
+.te {
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  max-width: 160px;
+  @for $i from 1 to 10 {
+    // do stuff
+    &.te-#{$i} {
+      max-width: #{$i}0vw;
+    }
+  }
+
+}
+
+/*
+|   =========================================================
+|   Dropzone mobile first
+|   =========================================================
+*/
+
+#previews .name {
+  word-wrap: anywhere;
 }
 
 /*
@@ -44,7 +121,7 @@ form {
 
 fieldset {
   border-radius: $border-radius-base;
-  border: 1px solid #ddd;
+  border: $ip_border_base;
   margin-bottom: 15px;
   padding: 15px;
 }
@@ -174,6 +251,12 @@ textarea {
   }
 }
 
+div#item_table {
+  textarea {
+    height: 13.5rem;
+  }
+}
+
 /*
 |   =========================================================
 |   Navigation
@@ -224,8 +307,65 @@ textarea {
   margin: 0;
 
   .dropdown-menu {
+    min-width: 100%;
     right: 0;
     left: auto;
+    // Overide bs
+    &> li > a {
+      padding: 3px 10px;
+    }
+  }
+}
+
+// General dropdown style
+.dropdown-button {
+  // Same style as a normal link item
+  display: block;
+  padding: 3px 10px;
+  width: 100%;
+  clear: both;
+  font-weight: normal;
+  line-height: $line-height-base;
+  color: $dropdown-link-color;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  white-space: nowrap; // prevent links from randomly breaking onto new lines
+
+  &:hover,
+  &:focus {
+    text-decoration: none;
+    color: $dropdown-link-hover-color;
+    background-color: $dropdown-link-hover-bg;
+  }
+
+  .active > & {
+    &,
+    &:hover,
+    &:focus {
+      color: $dropdown-link-active-color;
+      text-decoration: none;
+      outline: 0;
+      background-color: $dropdown-link-active-bg;
+    }
+  }
+
+  .disabled > & {
+    &,
+    &:hover,
+    &:focus {
+      color: $dropdown-link-disabled-color;
+    }
+
+    // Nuke hover/focus effects
+    &:hover,
+    &:focus {
+      text-decoration: none;
+      background-color: transparent;
+      background-image: none; // Remove CSS gradient
+      @include reset-filter;
+      cursor: $cursor-disabled;
+    }
   }
 }
 
@@ -264,10 +404,10 @@ textarea {
 
   li {
     a {
-      padding: 14px;
+      padding: 11px;
       display: block;
-      border-bottom: 1px solid #ddd;
-      font-size: $font-size-large;
+      border-bottom: $ip_border_base;
+      font-size: $font-size-large !important;
       color: $gray;
       text-align: center;
 
@@ -290,11 +430,12 @@ textarea {
   max-width: 100%;
   flex-direction: row;
   padding: 0;
+  min-height: calc(100vh - 52px);
 }
 
 #main-content {
   width: 100%;
-  border-left: 1px solid #ddd;
+  border-left: $ip_border_base;
 
   @media screen and (min-width: $screen-md) {
     width: calc(100% - 66px);
@@ -329,7 +470,7 @@ textarea {
 #headerbar {
   min-height: 47px;
   padding: 8px 15px;
-  border-bottom: 1px solid #ddd;
+  border-bottom: $ip_border_base;
   @include clearfix();
 
   .headerbar-item.pull-right {
@@ -378,8 +519,11 @@ div.table-content {
 |   =========================================================
 */
 
-.tabbable .table {
-  margin-bottom: 15px;
+.tabbable {
+  .table,
+  .model-pager {
+    margin-bottom: 15px;
+  }
 }
 
 /*
@@ -423,7 +567,7 @@ div.table-content {
 }
 
 #actions {
-  margin: 15px 0 0;
+  margin: 5px 0 0;
 
   /* Mimic table appearance */
   div.table {
@@ -437,7 +581,7 @@ div.table-content {
   div.table .file-row > div {
     display: table-cell;
     vertical-align: top;
-    border-top: 1px solid #ddd;
+    border-top: $ip_border_base;
     padding: 8px;
   }
 
@@ -511,7 +655,7 @@ div.table-content {
   color: $color_status_canceled;
 }
 
-// Invoices and Quotes Status
+// Invoices, Quotes and Clients Status
 .label {
   font-weight: normal;
   padding: $padding-base-vertical $padding-base-horizontal;
@@ -548,6 +692,14 @@ div.table-content {
 
   &.canceled {
     background-color: lighten($color_status_canceled, 10%);
+  }
+
+  &.active {
+    background-color: lighten($color_status_active, 10%);
+  }
+
+  &.inactive {
+    background-color: lighten($color_status_inactive, 10%);
   }
 }
 
@@ -650,7 +802,7 @@ div.table-content {
 
 .quick-actions .btn {
   border: none;
-  border-right: 1px solid #ddd;
+  border-right: $ip_border_base;
 
   &:last-child {
     border-right: none;
@@ -707,6 +859,10 @@ div.table-content {
 
 .amount {
   text-align: right;
+}
+
+.amount.last {
+  padding-right: 25px;
 }
 
 .no-border-radius {
@@ -870,13 +1026,6 @@ legend, .install-step h2 {
 
 .invoice-items {
   position: relative;
-}
-
-.paid-stamp, .overdue-stamp {
-  position: absolute;
-  bottom: 0;
-  left: -20px;
-  transform: rotate(22deg);
 }
 
 .passwordmeter-input {
@@ -1052,3 +1201,4 @@ body.error {
     margin-left: 0;
   }
 }
+

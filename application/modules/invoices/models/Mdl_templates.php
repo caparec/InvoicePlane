@@ -1,22 +1,24 @@
 <?php
-if (!defined('BASEPATH')) exit('No direct script access allowed');
+
+if ( ! defined('BASEPATH')) {
+    exit('No direct script access allowed');
+}
 
 /*
  * InvoicePlane
  *
  * @author		InvoicePlane Developers & Contributors
- * @copyright	Copyright (c) 2012 - 2017 InvoicePlane.com
+ * @copyright	Copyright (c) 2012 - 2018 InvoicePlane.com
  * @license		https://invoiceplane.com/license.txt
  * @link		https://invoiceplane.com
  */
 
-/**
- * Class Mdl_Templates
- */
+#[AllowDynamicProperties]
 class Mdl_Templates extends CI_Model
 {
     /**
      * @param string $type
+     *
      * @return array
      */
     public function get_invoice_templates($type = 'pdf')
@@ -29,26 +31,12 @@ class Mdl_Templates extends CI_Model
             $templates = directory_map(APPPATH . '/views/invoice_templates/public', true);
         }
 
-        $templates = $this->remove_extension($templates);
-
-        return $templates;
-    }
-
-    /**
-     * @param $files
-     * @return mixed
-     */
-    private function remove_extension($files)
-    {
-        foreach ($files as $key => $file) {
-            $files[$key] = str_replace('.php', '', $file);
-        }
-
-        return $files;
+        return $this->remove_extension($templates);
     }
 
     /**
      * @param string $type
+     *
      * @return array|mixed
      */
     public function get_quote_templates($type = 'pdf')
@@ -61,9 +49,18 @@ class Mdl_Templates extends CI_Model
             $templates = directory_map(APPPATH . '/views/quote_templates/public', true);
         }
 
-        $templates = $this->remove_extension($templates);
-
-        return $templates;
+        return $this->remove_extension($templates);
     }
 
+    /**
+     * @param $files
+     */
+    private function remove_extension(array $files): array
+    {
+        foreach ($files as $key => $file) {
+            $files[$key] = str_replace('.php', '', $file);
+        }
+
+        return $files;
+    }
 }

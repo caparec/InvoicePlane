@@ -1,5 +1,5 @@
 <div class="table-responsive">
-    <table class="table table-striped">
+    <table class="table table-hover table-striped">
 
         <thead>
         <tr>
@@ -14,13 +14,13 @@
             <tr>
                 <td>
                     <a href="<?php echo site_url('invoices/download/' . basename($invoice)); ?>"
-                       title="<?php _trans('invoice'); ?>" target="_blank">
+                       title="<?php _trans('invoice'); ?>">
                         <?php echo basename($invoice); ?>
                     </a>
                 </td>
 
                 <td>
-                    <?php echo date("F d Y H:i:s.", filemtime($invoice)); ?>
+                    <?php echo date('F d Y H:i:s.', filemtime($invoice)); ?>
                 </td>
 
             </tr>

@@ -3,13 +3,14 @@
         // Display the create quote modal
         $('#create-quote').modal('show');
 
+        // Select2 for all select inputs
         $('.simple-select').select2();
 
         <?php $this->layout->load_view('clients/script_select2_client_id.js'); ?>
 
         // Creates the quote
         $('#quote_create_confirm').click(function () {
-            console.log('clicked');
+            show_loader(); // Show spinner
             // Posts the data to validate and create the quote;
             // will create the new client if necessary
             $.post("<?php echo site_url('quotes/ajax/create'); ?>", {
@@ -20,14 +21,14 @@
                     invoice_group_id: $('#invoice_group_id').val()
                 },
                 function (data) {
-                    <?php echo(IP_DEBUG ? 'console.log(data);' : ''); ?>
-                    var response = JSON.parse(data);
+                    var response = json_parse(data, <?php echo (int) IP_DEBUG; ?>);
                     if (response.success === 1) {
                         // The validation was successful and quote was created
                         window.location = "<?php echo site_url('quotes/view'); ?>/" + response.quote_id;
                     }
                     else {
                         // The validation was not successful
+                        close_loader();
                         $('.control-group').removeClass('has-error');
                         for (var key in response.validation_errors) {
                             $('#' + key).parent().parent().addClass('has-error');
@@ -46,14 +47,22 @@
         </div>
         <div class="modal-body">
 
-            <div class="form-group">
+            <input class="hidden" id="input_permissive_search_clients"
+                   value="<?php echo get_setting('enable_permissive_search_clients'); ?>">
+
+            <div class="form-group has-feedback">
                 <label for="create_quote_client_id"><?php _trans('client'); ?></label>
-                <select name="client_id" id="create_quote_client_id" class="client-id-select form-control"
-                        autofocus="autofocus">
-                    <?php if (!empty($client)) : ?>
-                        <option value="<?php echo $client->client_id; ?>"><?php _htmlsc(format_client($client)); ?></option>
-                    <?php endif; ?>
-                </select>
+                <div class="input-group">
+                    <span id="toggle_permissive_search_clients" class="input-group-addon" title="<?php _trans('enable_permissive_search_clients'); ?>" style="cursor:pointer;">
+                        <i class="fa fa-toggle-<?php echo get_setting('enable_permissive_search_clients') ? 'on' : 'off' ?> fa-fw" ></i>
+                    </span>
+                    <select name="client_id" id="create_quote_client_id" class="client-id-select form-control"
+                            autofocus="autofocus" required>
+                        <?php if ( ! empty($client)) : ?>
+                            <option value="<?php echo $client->client_id; ?>"><?php _htmlsc(format_client($client, false)); ?></option>
+                        <?php endif; ?>
+                    </select>
+                </div>
             </div>
 
             <div class="form-group has-feedback">
@@ -64,7 +73,7 @@
                 <div class="input-group">
                     <input name="quote_date_created" id="quote_date_created"
                            class="form-control datepicker"
-                           value="<?php echo date(date_format_setting()); ?>">
+                           value="<?php echo date(date_format_setting()); ?>" required>
                     <span class="input-group-addon">
                         <i class="fa fa-calendar fa-fw"></i>
                     </span>
@@ -80,7 +89,8 @@
 
             <div class="form-group">
                 <label for="invoice_group_id"><?php _trans('invoice_group'); ?>: </label>
-                <select name="invoice_group_id" id="invoice_group_id" class="form-control simple-select">
+                <select name="invoice_group_id" id="invoice_group_id"
+                    class="form-control simple-select" data-minimum-results-for-search="Infinity" required>
                     <?php foreach ($invoice_groups as $invoice_group) { ?>
                         <option value="<?php echo $invoice_group->invoice_group_id; ?>"
                             <?php check_select(get_setting('default_quote_group'), $invoice_group->invoice_group_id); ?>>

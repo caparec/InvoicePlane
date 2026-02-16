@@ -13,7 +13,7 @@
 
     <div id="filter_results">
         <div class="table-responsive">
-            <table class="table table-striped">
+            <table class="table table-hover table-striped">
 
                 <thead>
                 <tr>
@@ -31,7 +31,7 @@
                         <td><?php echo date_from_mysql($payment->payment_date); ?></td>
                         <td>
                             <a href="<?php echo site_url('guest/invoices/view/' . $payment->invoice_id); ?>">
-                                <?php echo $payment->invoice_number; ?>
+                                <?php echo htmlsc($payment->invoice_number); ?>
                             </a>
                         </td>
                         <td><?php echo format_currency($payment->payment_amount); ?></td>

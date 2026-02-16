@@ -21,7 +21,7 @@
                     <form method="post" action="<?php echo site_url($this->uri->uri_string()); ?>"
                         <?php echo get_setting('reports_in_new_tab', false) ? 'target="_blank"' : ''; ?>>
 
-                        <input type="hidden" name="_ip_csrf" value="<?= $this->security->get_csrf_hash() ?>">
+                        <?php _csrf_field(); ?>
 
                         <div class="form-group has-feedback">
                             <label for="from_date">

@@ -59,6 +59,7 @@
                     <ul class="dropdown-menu">
                         <li><?php echo anchor('payments/form', trans('enter_payment')); ?></li>
                         <li><?php echo anchor('payments/index', trans('view_payments')); ?></li>
+                        <li><?php echo anchor('payments/online_logs', trans('view_payment_logs')); ?></li>
                     </ul>
                 </li>
 
@@ -71,12 +72,12 @@
                     <ul class="dropdown-menu">
                         <li><?php echo anchor('products/form', trans('create_product')); ?></li>
                         <li><?php echo anchor('products/index', trans('view_products')); ?></li>
-                        <li><?php echo anchor('families/index', trans('product_families')); ?></li>
-                        <li><?php echo anchor('units/index', trans('product_units')); ?></li>
+                        <li><?php echo anchor('families/index', trans('view_product_families')); ?></li>
+                        <li><?php echo anchor('units/index', trans('view_product_units')); ?></li>
                     </ul>
                 </li>
 
-                <li class="dropdown <?php echo get_setting('projects_enabled') == 1 ?: 'hidden'; ?>">
+                <li class="dropdown<?php echo get_setting('projects_enabled') == 1 ? '' : ' hidden'; ?>">
                     <a href="#" class="dropdown-toggle" data-toggle="dropdown">
                         <i class="fa fa-caret-down"></i> &nbsp;
                         <span class="hidden-md"><?php _trans('tasks'); ?></span>
@@ -84,8 +85,10 @@
                     </a>
                     <ul class="dropdown-menu">
                         <li><?php echo anchor('tasks/form', trans('create_task')); ?></li>
-                        <li><?php echo anchor('tasks/index', trans('show_tasks')); ?></li>
-                        <li><?php echo anchor('projects/index', trans('projects')); ?></li>
+                        <li><?php echo anchor('tasks/index', trans('view_tasks')); ?></li>
+                        <li role="separator" class="divider"></li>
+                        <li><?php echo anchor('projects/form', trans('create_project')); ?></li>
+                        <li><?php echo anchor('projects/index', trans('view_projects')); ?></li>
                     </ul>
                 </li>
 
@@ -100,16 +103,17 @@
                         <li><?php echo anchor('reports/payment_history', trans('payment_history')); ?></li>
                         <li><?php echo anchor('reports/sales_by_client', trans('sales_by_client')); ?></li>
                         <li><?php echo anchor('reports/sales_by_year', trans('sales_by_date')); ?></li>
+                        <li><?php echo anchor('reports/invoices_per_client', trans('invoices_per_client')); ?></li>
                     </ul>
                 </li>
 
             </ul>
 
-            <?php if (isset($filter_display) and $filter_display == true) { ?>
+            <?php if (isset($filter_display) && $filter_display == true) { ?>
                 <?php $this->layout->load_view('filter/jquery_filter'); ?>
                 <form class="navbar-form navbar-left" role="search" onsubmit="return false;">
                     <div class="form-group">
-                        <input id="filter" type="text" class="search-query form-control input-sm"
+                        <input id="filter" type="text" class="search-query form-control"
                                placeholder="<?php echo $filter_placeholder; ?>">
                     </div>
                 </form>
@@ -117,7 +121,7 @@
 
             <ul class="nav navbar-nav navbar-right">
                 <li>
-                    <a href="http://docs.invoiceplane.com/" target="_blank"
+                    <a href="https://wiki.invoiceplane.com/" target="_blank"
                        class="tip icon" title="<?php _trans('documentation'); ?>"
                        data-placement="bottom">
                         <i class="fa fa-question-circle"></i>
@@ -149,22 +153,22 @@
                     </ul>
                 </li>
                 <li>
-                    <a href="<?php echo site_url('users/form/' .
-                        $this->session->userdata('user_id')); ?>"
+                    <a href="<?php echo site_url('users/form/'
+                        . $this->session->userdata('user_id')); ?>"
                        class="tip icon" data-placement="bottom"
                        title="<?php
-                       _htmlsc($this->session->userdata('user_name'));
-                       if ($this->session->userdata('user_company')) {
-                           print(" (" . htmlsc($this->session->userdata('user_company')) . ")");
-                       }
-                       ?>">
+                        _htmlsc($this->session->userdata('user_name'));
+                        if ($this->session->userdata('user_company')) {
+                            echo ' (' . htmlsc($this->session->userdata('user_company')) . ')';
+                        }
+                        ?>">
                         <i class="fa fa-user"></i>
                         <span class="visible-xs">&nbsp;<?php
                             _htmlsc($this->session->userdata('user_name'));
-                            if ($this->session->userdata('user_company')) {
-                                print(" (" . htmlsc($this->session->userdata('user_company')) . ")");
-                            }
-                            ?></span>
+                        if ($this->session->userdata('user_company')) {
+                            echo ' (' . htmlsc($this->session->userdata('user_company')) . ')';
+                        }
+                        ?></span>
                     </a>
                 </li>
                 <li>
