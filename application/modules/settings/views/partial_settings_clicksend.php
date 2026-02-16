@@ -82,7 +82,7 @@
                             <select name="settings[letter_standard_color]" id="letter_standard_color"
                                 class="form-control simple-select" data-minimum-results-for-search="Infinity">
                                 <option value="0"><?php _trans('no'); ?></option>
-                                <option value="1" <?php check_select(get_setting('letter_standard_color'), '1'); ?>>
+                                <option value="1" <?php check_select(get_setting('letter_standard_color', true), '1'); ?>>
                                     <?php _trans('yes'); ?>
                                 </option>
                             </select>
