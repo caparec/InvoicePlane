@@ -1,3 +1,6 @@
+<?php 
+$currencySymbol = get_setting('currency_symbol');
+?>
 <div class="table-responsive">
     <table class="table table-hover table-striped">
         <thead>

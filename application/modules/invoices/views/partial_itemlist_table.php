@@ -296,7 +296,7 @@ foreach ($items as $item) {
                 <td class="td-amount td-vert-middle">
                     <span><?php _trans('subtotal'); ?></span><br/>
                     <span name="subtotal" class="amount">
-                        <?php echo format_currency($item->item_subtotal); ?>
+                        <?php echo format_currency($item->item_subtotal, $currencySymbol); ?>
                     </span>
                 </td>
 <?php
@@ -307,7 +307,7 @@ foreach ($items as $item) {
                 <td class="td-amount td-vert-middle">
                     <span><?php _trans('tax'); ?></span><br/>
                     <span name="item_tax_total" class="amount">
-                        <?php echo format_currency($item->item_tax_total); ?>
+                        <?php echo format_currency($item->item_tax_total, $currencySymbol); ?>
                     </span>
                 </td>
 <?php
@@ -318,7 +318,7 @@ foreach ($items as $item) {
                 <td class="td-amount td-vert-middle">
                     <span><?php _trans('total'); ?></span><br/>
                     <span name="item_total" class="amount">
-                        <?php echo format_currency($item->item_total); ?>
+                        <?php echo format_currency($item->item_total, $currencySymbol); ?>
                     </span>
                 </td>
             </tr>
@@ -362,11 +362,11 @@ if ( ! $legacy_calculation) {
             <tr>
                 <td style="width: 40%;"><?php _trans('subtotal'); ?></td>
                 <td style="width: 60%;"
-                    class="amount"><?php echo format_currency($invoice->invoice_item_subtotal); ?></td>
+                    class="amount"><?php echo format_currency($invoice->invoice_item_subtotal, $currencySymbol); ?></td>
             </tr>
             <tr>
                 <td><?php _trans('item_tax'); ?></td>
-                <td class="amount"><?php echo format_currency($invoice->invoice_item_tax_total); ?></td>
+                <td class="amount"><?php echo format_currency($invoice->invoice_item_tax_total, $currencySymbol); ?></td>
             </tr>
 <?php
 if ($legacy_calculation) {
@@ -405,15 +405,15 @@ if ($legacy_calculation) {
 ?>
             <tr>
                 <td><?php _trans('total'); ?></td>
-                <td class="amount"><b><?php echo format_currency($invoice->invoice_total); ?></b></td>
+                <td class="amount"><b><?php echo format_currency($invoice->invoice_total, $currencySymbol); ?></b></td>
             </tr>
             <tr>
                 <td><?php _trans('paid'); ?></td>
-                <td class="amount"><b><?php echo format_currency($invoice->invoice_paid); ?></b></td>
+                <td class="amount"><b><?php echo format_currency($invoice->invoice_paid, $currencySymbol); ?></b></td>
             </tr>
             <tr>
                 <td><b><?php _trans('balance'); ?></b></td>
-                <td class="amount"><b><?php echo format_currency($invoice->invoice_balance); ?></b></td>
+                <td class="amount"><b><?php echo format_currency($invoice->invoice_balance, $currencySymbol); ?></b></td>
             </tr>
         </table>
     </div>

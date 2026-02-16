@@ -26,6 +26,7 @@ class Clients extends Admin_Controller
         parent::__construct();
 
         $this->load->model('mdl_clients');
+        $this->load->helper('payments_helper');
     }
 
     public function index(): void

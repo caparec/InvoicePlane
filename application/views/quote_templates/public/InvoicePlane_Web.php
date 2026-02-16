@@ -1,3 +1,9 @@
+<?php 
+    $currencySymbol = get_setting('currency_symbol');
+    if($quote->client_currency_symbol != null){
+        $currencySymbol = $quote->client_currency_symbol;
+    }
+?>
 <!DOCTYPE html>
 <html lang="<?php _trans('cldr'); ?>">
 <head>
@@ -252,7 +258,7 @@
                                 <td class="amount">
                                     <?php echo htmlsc($quote_tax_rate->quote_tax_rate_name) . ' ' . format_amount($quote_tax_rate->quote_tax_rate_percent) . '&nbsp;%'; ?>
                                 </td>
-                                <td class="amount"><?php echo format_currency($quote_tax_rate->quote_tax_rate_amount); ?></td>
+                                <td class="amount"><?php echo format_currency($quote_tax_rate->quote_tax_rate_amount, $currencySymbol); ?></td>
                             </tr>
                             <?php
                         }

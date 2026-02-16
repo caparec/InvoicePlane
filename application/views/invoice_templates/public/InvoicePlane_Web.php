@@ -1,3 +1,9 @@
+<?php 
+    $currencySymbol = get_setting('currency_symbol');
+    if($invoice->client_currency_symbol != null){
+        $currencySymbol = $invoice->client_currency_symbol;
+    }
+?>
 <!DOCTYPE html>
 <html lang="<?php _trans('cldr'); ?>">
 <head>

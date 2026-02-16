@@ -20,7 +20,9 @@
         });
     });
 </script>
-
+<?php 
+$currencySymbol = get_setting('currency_symbol');
+?>
 <form method="post" class="form-horizontal">
 
     <?php _csrf_field(); ?>
