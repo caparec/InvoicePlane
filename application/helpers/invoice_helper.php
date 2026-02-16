@@ -136,8 +136,9 @@ function invoice_qrcode($invoice_id): string
         $invoice = $CI->mdl_invoices->get_by_id($invoice_id);
 
         if ((float) $invoice->invoice_balance) {
-            $CI->load->library('QrCode', ['invoice' => $invoice]);
-            $qrcode_data_uri = $CI->qrcode->generate();
+            require_once APPPATH . 'libraries/QrCode.php';
+            $qrcode = new QrCode(['invoice' => $invoice]);
+            $qrcode_data_uri = $qrcode->generate();
 
             return '<img src="' . $qrcode_data_uri . '" alt="QR Code" id="invoice-qr-code">';
         }
