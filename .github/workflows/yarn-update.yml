@@ -126,7 +126,7 @@ jobs:
               echo "$VULNERABLE_PACKAGES"
               for pkg in $VULNERABLE_PACKAGES; do
                 echo "  Upgrading $pkg..."
-                yarn upgrade "$pkg" --latest || true
+                yarn upgrade "$pkg" || true
               done
             else
               echo "✓ No vulnerable packages found to upgrade"
@@ -194,7 +194,7 @@ jobs:
       - name: Check for changes
         id: check-changes
         run: |
-          if git diff --quiet yarn.lock package.json; then
+          if git diff --quiet yarn.lock; then
             echo "changes_detected=false" >> $GITHUB_OUTPUT
           else
             echo "changes_detected=true" >> $GITHUB_OUTPUT
