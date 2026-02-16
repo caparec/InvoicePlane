@@ -1,6 +1,6 @@
 /*!
 |   =========================================================
-|   Lump Styles
+|   InvoicePlane Styles
 |   https://invoiceplane.com
 |   =========================================================
 */
@@ -15,14 +15,14 @@
 */
 
 @import "../../core/scss/bootstrap";
-@import "../../../node_modules/font-awesome/scss/font-awesome";
-@import "includes/select2";
-@import "../../../node_modules/dropzone/dist/dropzone";
 @import "../../core/scss/bootstrap-datepicker";
+@import "../../../node_modules/font-awesome/scss/font-awesome";
+@import "../../../node_modules/dropzone/dist/dropzone";
+@import "../../../node_modules/select2/src/scss/core";
 
 /*
 |   =========================================================
-|   Import Lump Core Styles
+|   Import InvoicePlane Core Styles
 |   =========================================================
 */
 
