@@ -45,8 +45,21 @@ class Clients extends Admin_Controller
             $this->mdl_clients->{$function}();
         }
 
-        $this->mdl_clients->with_total_balance()->paginate(site_url('clients/status/' . $status), $page);
-        $clients = $this->mdl_clients->result();
+        //Fill the array created above with invoice balance concatenated with total amounts
+        //for a client in different currencies.
+        foreach ($client_results as $client){
+            if (!empty($client->invoice_currency)) {
+                $amount = $client->client_invoice_balance;
+                $symbol = get_currency_symbol($client->invoice_currency);
+
+                if ($amount != 0) {
+                    if ($clients[$client->client_id]->client_invoice_balance)
+                        $clients[$client->client_id]->client_invoice_balance = format_string_type_currency($amount, $symbol, $clients[$client->client_id]->client_invoice_balance);
+                    else
+                        $clients[$client->client_id]->client_invoice_balance = format_string_type_currency($amount, $symbol);
+                }
+            }
+        }
 
         $req_einvoicing = get_setting('einvoicing');
         if ($req_einvoicing) {

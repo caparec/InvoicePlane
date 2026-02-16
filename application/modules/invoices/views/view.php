@@ -234,6 +234,25 @@ if ($invoice->is_read_only != 1) {
         });
 <?php } ?>
 
+        // Changes currency symbol with selected other currency from dropdown.
+        var current_currency = $(".invoice-properties select#invoice_currency").val();
+        $(".invoice-properties select#invoice_currency").change(function () {
+            $.post('<?php echo site_url('invoices/ajax/get_currency_symbol'); ?>',
+                {
+                    currency_id: $(this).val(),
+                    current_currency_id: current_currency
+                }, function (data) {
+                    <?php echo(IP_DEBUG ? 'console.log(data);' : ''); ?>
+                    var response = JSON.parse(data);
+                    $('.custom-currency').each(function(){
+                        var str = $(this).text();
+                        var res = str.replace(response.current_symbol, response.symbol);
+                        $(this).text(res);
+                    });
+                    current_currency = $(".invoice-properties select#invoice_currency").val();
+                });
+
+        });
     });
 </script>
 

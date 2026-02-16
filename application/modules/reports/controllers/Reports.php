@@ -80,6 +80,12 @@ class Reports extends Admin_Controller
             pdf_create($html, trans('payment_history'), true);
         }
 
+        $this->layout->set(
+            array(
+                'invoice_currencies' => currencies(),
+            )
+        );
+
         $this->layout->buffer('content', 'reports/payment_history_index')->render();
     }
 

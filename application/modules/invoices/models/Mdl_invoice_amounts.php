@@ -435,6 +435,15 @@ class Mdl_Invoice_Amounts extends CI_Model
         }
 
         foreach ($results as $result) {
+            $result_amount = $result['sum_total'];
+            $result_symbol = get_currency_symbol($result['invoice_currency']);
+            $amount = $return[$result['invoice_status_id']]['amount'];
+
+            if($amount)
+                $return[$result['invoice_status_id']]['amount'] = format_string_type_currency($result_amount, $result_symbol, $amount);
+            else
+                $return[$result['invoice_status_id']]['amount'] = format_string_type_currency($result_amount, $result_symbol);
+
             $return[$result['invoice_status_id']] = array_merge($return[$result['invoice_status_id']], $result);
         }
 

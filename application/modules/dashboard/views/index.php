@@ -236,7 +236,7 @@ foreach ($invoices as $invoice) {
                                     <?php echo anchor('clients/view/' . $invoice->client_id, htmlsc(format_client($invoice))); ?>
                                 </td>
                                 <td class="amount">
-                                    <?php echo format_currency($invoice->invoice_balance * $invoice->invoice_sign); ?>
+                                    <?php echo format_currency($invoice->invoice_balance * $invoice->invoice_sign, $invoice->invoice_currency); ?>
                                 </td>
                                 <td style="text-align: center;">
 <?php
